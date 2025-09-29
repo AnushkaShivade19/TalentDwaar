@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TalentConnect | Campus Recruitment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.07), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .tab-active {
+            border-bottom-color: #0ea5e9;
+            color: #0284c7;
+            background-color: #f0f9ff;
+        }
+    </style>
+</head>
+<body class="antialiased text-slate-800">
+
+    <div id="app-container">
+        <!-- Views will be dynamically rendered here -->
+    </div>
+
+    <script>
+        // --- MOCK DATABASE ---
+        const DB = {
+            students: [{
+                id: 'student1',
+                name: "Anushka Shivade",
+                email: 'student@example.com',
+                password: 'password',
+                gpa: 8.7,
+                college: 'MK College of Engineering',
+                isPlaced: false,
+                skills: ["Java", "SQL", "Spring Boot", "React", "Git"],
+                experience: [
+                    { title: "Software Development Intern", company: "TechCorp", duration: "Summer 2024", description: "Worked on the backend services for a new client-facing application using Spring Boot and microservices architecture."}
+                ],
+                projects: [
+                    { title: "Campus Recruitment Portal", description: "A full-stack application to streamline the campus hiring process."}
+                ],
+                appliedJobs: [{jobId: 'job2', status: "Applied"}],
+                achievements: [
+                    { id: 'ach1', title: "Discover Deloitte Workshop", description: "An inspiring experience learning about their work culture and the impact they're making in the tech industry.", imageUrl: "https://placehold.co/600x400/83c137/FFFFFF?text=Deloitte+Workshop", likes: 115, comments: 8, time: "2w" },
+                    { id: 'ach2', title: "SIH 2024 Finalist!", description: "Thrilled to be a finalist in the Smart India Hackathon 2024! Our project focused on building a sustainable solution for urban waste management.", imageUrl: "https://placehold.co/600x400/10B981/FFFFFF?text=SIH+2024", likes: 243, comments: 29, time: "9mo" }
+                ]
+            },
+            {
+                id: 'student2',
+                name: "Rohan Verma",
+                email: 'rohan@example.com',
+                password: 'password',
+                gpa: 9.1,
+                college: 'Pune Institute of Computer Technology',
+                isPlaced: false,
+                skills: ["Python", "Machine Learning", "TensorFlow", "Data Analysis", "PyTorch"],
+                experience: [],
+                projects: [ { title: "Real-time Collaborative Code Editor", description: "A web app using React and WebSockets."} ],
+                appliedJobs: [{jobId: 'job3', status: "Applied"}],
+                achievements: [ { id: 'ach3', title: "New Project: 'CodeCollab'", description: "Excited to launch my new personal project, 'CodeCollab'!", imageUrl: "https://placehold.co/600x400/3B82F6/FFFFFF?text=Code+Project", likes: 180, comments: 15, time: "1w" }]
+            },
+            {
+                id: 'student3',
+                name: "Priya Sharma",
+                email: 'priya@example.com',
+                password: 'password',
+                gpa: 8.9,
+                college: 'College of Engineering, Pune',
+                isPlaced: true,
+                skills: ["JavaScript", "Node.js", "MongoDB", "React", "GraphQL"],
+                experience: [],
+                projects: [],
+                appliedJobs: [{jobId: 'job1', status: "Hired"}, {jobId: 'job4', status: "Applied"}],
+                achievements: [ { id: 'ach4', title: "Research Paper Published in IEEE", description: "Proud to announce that my research paper on 'Optimizing NLP models for low-resource languages' has been published.", imageUrl: "https://placehold.co/600x400/F59E0B/FFFFFF?text=IEEE+Publication", likes: 350, comments: 45, time: "5d" }]
+            }
+        ],
+            recruiters: [{
+                id: 'recruiter1',
+                name: 'John Doe',
+                email: 'recruiter@example.com',
+                password: 'password',
+                company: 'Deloitte',
+                shortlistedStudents: ['student3'],
+                notes: { 'student3': 'Strong candidate, good fundamentals in Node.js. Proceed with offer.' }
+            }],
+            colleges: [{
+                id: 'college1',
+                name: 'MK College of Engineering',
+                email: 'college@example.com',
+                password: 'password'
+            }],
+            companies: [
+                { id: 'job1', name: "Deloitte", logo: "https://placehold.co/40x40/83c137/FFFFFF?text=D", role: "Analyst - Technology", requiredGpa: 8.0, package: "8 LPA", requiredSkills: ["Java", "SQL"], applicants: [{studentId: 'student3', status: "Hired"}] },
+                { id: 'job2', name: "Microsoft", logo: "https://placehold.co/40x40/f25022/FFFFFF?text=M", role: "Software Engineer Intern", requiredGpa: 8.5, package: "45k/month", requiredSkills: ["C++", "Data Structures", "Algorithms"], applicants: [{studentId: 'student1', status: "Applied"}] },
+                { id: 'job3', name: "Google", logo: "https://placehold.co/40x40/4285F4/FFFFFF?text=G", role: "SDE, University Graduate", requiredGpa: 9.0, package: "25 LPA", requiredSkills: ["Python", "Machine Learning", "Cloud Computing"], applicants: [{studentId: 'student2', status: "Applied"}] },
+                { id: 'job4', name: "Infosys", logo: "https://placehold.co/40x40/0070c0/FFFFFF?text=I", role: "Systems Engineer", requiredGpa: 7.5, package: "6.25 LPA", requiredSkills: ["Java", "Spring Boot", "JavaScript"], applicants: [{studentId: 'student3', status: "Applied"}] }
+            ],
+            placements: [ { studentId: 'student3', company: 'Deloitte' } ],
+            queries: [
+                { id: 'q1', studentId: 'student1', studentName: 'Anushka Shivade', question: 'When will the results for the Deloitte drive be announced?', answer: null, timestamp: '2 days ago' },
+                { id: 'q2', studentId: 'student2', studentName: 'Rohan Verma', question: 'Are there any upcoming workshops for resume building?', answer: 'Yes, we are planning one for next month. Details will be shared soon via email.', timestamp: '5 days ago' },
+                { id: 'q3', studentId: 'student3', studentName: 'Priya Sharma', question: 'What is the last date to apply for the Microsoft internship?', answer: null, timestamp: '1 day ago' },
+            ],
+            announcements: [
+                { id: 'ann1', title: "Important: Placement Registration Deadline", content: "All final year students must complete their placement registration by October 5th.", timestamp: "3 days ago" }
+            ]
+        };
+
+        // --- APPLICATION STATE ---
+        let state = {
+            currentUser: null,
+            currentView: 'login',
+            studentSubView: 'jobs',
+            recruiterSubView: 'search',
+            collegeSubView: 'analytics',
+            viewingStudentId: null,
+            viewingJobId: null,
+            recruiterFilters: { college: '', skills: '', gpa: 0 }
+        };
+
+        // --- APP CONTAINER ---
+        const appContainer = document.getElementById('app-container');
+
+        // --- TEMPLATES / VIEWS ---
+
+        const LoginPage = () => `
+            <div class="min-h-screen bg-slate-100 flex flex-col justify-center items-center p-4">
+                <div class="w-full max-w-md">
+                     <div class="bg-slate-200 p-4 rounded-lg border border-slate-300 mb-8 text-sm">
+                         <h3 class="font-bold text-slate-800 mb-2">For Your Reference</h3>
+                         <p><b>Student:</b> student@example.com | <b>pw:</b> password</p>
+                         <p><b>Recruiter:</b> recruiter@example.com | <b>pw:</b> password</p>
+                         <p><b>College:</b> college@example.com | <b>pw:</b> password</p>
+                    </div>
+                    <div class="text-center mb-8">
+                        <h1 class="text-4xl font-bold text-slate-900">TalentConnect</h1>
+                        <p class="text-slate-600 mt-2">Sign in to your account</p>
+                    </div>
+                    <div class="bg-white p-8 rounded-2xl shadow-lg">
+                        <form id="login-form">
+                            <div class="mb-4">
+                                <label for="email" class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+                                <input type="email" id="email" required class="w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm" placeholder="you@example.com">
+                            </div>
+                            <div class="mb-6">
+                                <label for="password" class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+                                <input type="password" id="password" required class="w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm" placeholder="••••••••">
+                            </div>
+                             <div class="mb-6">
+                                <label for="role" class="block text-sm font-medium text-slate-700 mb-1">Login as</label>
+                                <select id="role" class="w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm">
+                                    <option value="student">Student</option>
+                                    <option value="recruiter">Recruiter</option>
+                                    <option value="college">College</option>
+                                </select>
+                            </div>
+                            <div id="error-message" class="text-red-500 text-sm mb-4 text-center"></div>
+                            <button type="submit" class="w-full bg-sky-600 text-white font-bold py-2.5 px-4 rounded-lg hover:bg-sky-700 transition">Login</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // --- STUDENT VIEWS ---
+        const StudentDashboard = (student) => `
+            <header class="bg-white shadow-sm sticky top-0 z-10">
+                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex justify-between items-center h-16"><h1 class="text-xl font-bold text-slate-900">Student Dashboard</h1><div><span class="text-sm mr-4">Welcome, ${student.name}</span><button id="logout-btn" class="text-sm text-red-600 hover:underline">Logout</button></div></div>
+                    <nav class="flex space-x-4 border-b -mb-px">
+                        <button class="student-nav-btn py-3 px-3 border-b-2 font-medium text-sm ${state.studentSubView === 'jobs' ? 'tab-active' : 'border-transparent text-gray-500 hover:text-gray-700'}" data-view="jobs">Jobs & Announcements</button>
+                        <button class="student-nav-btn py-3 px-3 border-b-2 font-medium text-sm ${state.studentSubView === 'applications' ? 'tab-active' : 'border-transparent text-gray-500 hover:text-gray-700'}" data-view="applications">My Applications</button>
+                        <button class="student-nav-btn py-3 px-3 border-b-2 font-medium text-sm ${state.studentSubView === 'profile' ? 'tab-active' : 'border-transparent text-gray-500 hover:text-gray-700'}" data-view="profile">My Profile</button>
+                        <button class="student-nav-btn py-3 px-3 border-b-2 font-medium text-sm ${state.studentSubView === 'queries' ? 'tab-active' : 'border-transparent text-gray-500 hover:text-gray-700'}" data-view="queries">Queries</button>
+                    </nav>
+                 </div>
+            </header>
+            <main id="student-subview-container" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8"></main>
+        `;
+        
+        const StudentJobsView = (student) => `
+            <section class="mb-8">
+                <h2 class="text-2xl font-bold text-gray-900 mb-4">Announcements</h2>
+                <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-r-lg">${DB.announcements.map(ann => `<div class="mb-2"><p class="font-bold">${ann.title}</p><p class="text-yellow-800">${ann.content}</p></div>`).join('')}</div>
+            </section>
+            <section>
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">Available Company Openings</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                ${DB.companies.map(company => {
+                    const isEligible = student.gpa >= company.requiredGpa;
+                    const hasApplied = student.appliedJobs.find(j => j.jobId === company.id);
+                    const isMatch = company.requiredSkills.some(skill => student.skills.includes(skill));
+                    return `
+                    <div class="bg-white rounded-xl shadow-md p-6 transition card-hover flex flex-col">
+                        ${isMatch && !hasApplied ? `<div class="text-xs font-bold text-green-700 bg-green-100 rounded-full px-3 py-1 self-start mb-3">Good Match</div>` : ''}
+                        <div class="flex items-center space-x-4 mb-4">
+                            <img src="${company.logo}" class="w-12 h-12 rounded-full"/>
+                            <div><p class="text-lg font-semibold">${company.name}</p><p class="text-sm text-gray-600">${company.role}</p></div>
+                        </div>
+                        <div class="text-sm text-gray-600 space-y-2 flex-grow">
+                            <p><i class="fa-solid fa-graduation-cap w-5 text-gray-400"></i> CGPA: ${company.requiredGpa}+</p>
+                            <p><i class="fa-solid fa-briefcase w-5 text-gray-400"></i> Package: ${company.package}</p>
+                            <p><i class="fa-solid fa-code w-5 text-gray-400"></i> Skills: ${company.requiredSkills.join(', ')}</p>
+                        </div>
+                        <div class="mt-6">${hasApplied ? `<button class="w-full bg-green-500 text-white font-bold py-2 px-4 rounded-lg cursor-default">Applied</button>` : isEligible ? `<button class="apply-btn w-full bg-sky-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-sky-700" data-job-id="${company.id}">Apply</button>` : `<button class="w-full bg-gray-300 text-gray-500 font-bold py-2 px-4 rounded-lg" disabled>Not Eligible</button>`}</div>
+                    </div>`}).join('')}
+                </div>
+            </section>`;
+            
+        const StudentApplicationsView = (student) => `
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">My Applications</h2>
+            <div class="bg-white rounded-xl shadow-md overflow-x-auto">
+                <table class="w-full text-left"><thead class="bg-slate-50"><tr><th class="p-4 font-semibold">Company</th><th class="p-4 font-semibold">Role</th><th class="p-4 font-semibold">Status</th></tr></thead><tbody>
+                    ${student.appliedJobs.map(applied => {
+                        const job = DB.companies.find(j => j.id === applied.jobId);
+                        const statusColor = applied.status.includes("Hired") ? "text-blue-600" : applied.status.includes("Shortlisted") ? "text-green-600" : "text-slate-600";
+                        return `<tr class="border-t"><td class="p-4 flex items-center space-x-3"><img src="${job.logo}" class="w-8 h-8 rounded-full"/><span>${job.name}</span></td><td class="p-4">${job.role}</td><td class="p-4 font-medium ${statusColor}">${applied.status}</td></tr>`
+                    }).join('') || `<tr><td colspan="3" class="text-center p-4 text-slate-500">No applications yet.</td></tr>`}
+                </tbody></table>
+            </div>`;
+
+        const StudentProfilePageView = (student) => `
+             <h2 class="text-2xl font-bold text-gray-900 mb-6">My Profile</h2>
+             <div class="bg-white rounded-xl shadow-md p-8">
+                <h3 class="text-xl font-bold mb-4">Skills</h3>
+                <div class="flex flex-wrap gap-2 mb-6">${student.skills.map(s => `<span class="bg-sky-100 text-sky-800 px-3 py-1 rounded-full text-sm font-medium">${s}</span>`).join('')}</div>
+                <h3 class="text-xl font-bold mb-4">Experience</h3>
+                <div class="border-l-2 border-slate-200 pl-4 space-y-4 mb-6">${student.experience.map(e => `<div><h4 class="font-semibold">${e.title} at ${e.company}</h4><p class="text-sm text-slate-500">${e.duration}</p><p class="mt-1">${e.description}</p></div>`).join('') || `<p>No experience added.</p>`}</div>
+                 <h3 class="text-xl font-bold mb-4">Projects</h3>
+                 <div class="border-l-2 border-slate-200 pl-4 space-y-4">${student.projects.map(p => `<div><h4 class="font-semibold">${p.title}</h4><p class="mt-1">${p.description}</p></div>`).join('') || `<p>No projects added.</p>`}</div>
+             </div>`;
+        
+        const StudentQueriesView = (student) => {
+            const myQueries = DB.queries.filter(q => q.studentId === student.id);
+            return `<h2 class="text-2xl font-bold text-gray-900 mb-6">Ask a Question</h2><div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                 <div class="bg-white rounded-xl shadow-md p-6"><h3 class="font-semibold text-lg mb-4">Post a Query</h3><form id="post-query-form"><textarea id="query-text" class="w-full px-3 py-2 border rounded-md" rows="4" placeholder="Ask..."></textarea><button type="submit" class="mt-3 w-full bg-sky-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-sky-700">Submit</button></form></div>
+                 <div class="bg-white rounded-xl shadow-md p-6"><h3 class="font-semibold text-lg mb-4">History</h3><div class="space-y-4 max-h-80 overflow-y-auto pr-2">${myQueries.length > 0 ? myQueries.map(q => `<div class="border-b pb-3"><p class="font-medium">Q: ${q.question}</p>${q.answer ? `<p class="text-green-700 mt-2 ml-4">A: ${q.answer}</p>` : `<p class="text-yellow-600 mt-2 ml-4">A: Pending.</p>`}</div>`).join('') : `<p>No questions yet.</p>`}</div></div>
+             </div>`};
+
+        // --- RECRUITER VIEWS ---
+        const RecruiterDashboard = (recruiter) => `
+            <header class="bg-white shadow-sm sticky top-0 z-10">
+                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex justify-between items-center h-16"><h1 class="text-xl font-bold">Recruiter Dashboard</h1><div><span class="text-sm mr-4">Welcome, ${recruiter.name}</span><button id="logout-btn" class="text-sm text-red-600 hover:underline">Logout</button></div></div>
+                    <nav class="flex space-x-4 border-b -mb-px">
+                        <button class="recruiter-nav-btn py-3 px-3 border-b-2 font-medium text-sm ${state.recruiterSubView === 'search' ? 'tab-active' : 'border-transparent text-gray-500 hover:text-gray-700'}" data-view="search">Find Talent</button>
+                        <button class="recruiter-nav-btn py-3 px-3 border-b-2 font-medium text-sm ${state.recruiterSubView === 'postings' ? 'tab-active' : 'border-transparent text-gray-500 hover:text-gray-700'}" data-view="postings">My Postings</button>
+                        <button class="recruiter-nav-btn py-3 px-3 border-b-2 font-medium text-sm ${state.recruiterSubView === 'shortlist' ? 'tab-active' : 'border-transparent text-gray-500 hover:text-gray-700'}" data-view="shortlist">Shortlisted</button>
+                    </nav>
+                 </div>
+            </header>
+            <main id="recruiter-subview-container" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8"></main>`;
+        
+        const RecruiterSearchView = (recruiter) => {
+            const { college, skills, gpa } = state.recruiterFilters;
+            const filteredStudents = DB.students.filter(s =>
+                (college ? s.college.toLowerCase().includes(college.toLowerCase()) : true) &&
+                (skills ? s.skills.some(skill => skill.toLowerCase().includes(skills.toLowerCase())) : true) &&
+                (gpa ? s.gpa >= gpa : true)
+            );
+
+            return `
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">Find Talent</h2>
+            <div class="bg-white rounded-xl shadow-md p-4 mb-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700">College</label>
+                        <input type="text" id="college-search-input" class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-md" placeholder="e.g. Pune Institute" value="${college || ''}">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700">Skills</label>
+                        <input type="text" id="skills-search-input" class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-md" placeholder="e.g. React" value="${skills || ''}">
+                    </div>
+                     <div>
+                        <label class="block text-sm font-medium text-slate-700">Min. GPA</label>
+                        <input type="number" id="gpa-search-input" class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-md" placeholder="e.g. 8.5" step="0.1" value="${gpa || ''}">
+                    </div>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            ${filteredStudents.length > 0 ? filteredStudents.map(student => {
+                const isShortlisted = recruiter.shortlistedStudents.includes(student.id);
+                return `
+                <div class="bg-white rounded-xl shadow-md p-6 flex flex-col transition card-hover">
+                    <div class="flex-grow">
+                        <div class="flex items-center justify-between mb-4">
+                            <p class="text-xl font-bold text-slate-800 hover:text-sky-600 cursor-pointer view-profile-btn" data-student-id="${student.id}">${student.name}</p>
+                            <button class="shortlist-btn text-2xl ${isShortlisted ? 'text-yellow-400' : 'text-slate-300 hover:text-yellow-400'}" data-student-id="${student.id}"><i class="fas fa-star"></i></button>
+                        </div>
+                        <p class="text-sm text-slate-500 mb-4">${student.college}</p>
+                        <p class="text-sm font-semibold text-slate-600">GPA: ${student.gpa}</p>
+                        <div class="mt-3">
+                            <h4 class="text-sm font-semibold text-slate-600 mb-2">Top Skills</h4>
+                            <div class="flex flex-wrap gap-2">${student.skills.slice(0, 4).map(skill => `<span class="text-xs bg-sky-100 text-sky-800 px-2 py-1 rounded-full">${skill}</span>`).join('')}</div>
+                        </div>
+                    </div>
+                </div>`
+            }).join('') : `<p class="col-span-full text-center text-slate-500 mt-8">No students match the current filters.</p>`}
+            </div>`;
+        };
+
+        const RecruiterPostingsView = (recruiter) => {
+            const myPostings = DB.companies.filter(c => c.name === recruiter.company);
+            return `
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">My Job Postings</h2>
+            <div class="space-y-6">
+            ${myPostings.map(job => `
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h3 class="text-lg font-semibold">${job.role}</h3>
+                            <p class="text-slate-500">${job.applicants.length} Applicant(s)</p>
+                        </div>
+                        <button class="view-applicants-btn bg-sky-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-sky-700" data-job-id="${job.id}">View Applicants</button>
+                    </div>
+                </div>
+            `).join('')}
+            </div>`;
+        };
+
+        const RecruiterShortlistView = (recruiter) => {
+            const shortlisted = DB.students.filter(s => recruiter.shortlistedStudents.includes(s.id));
+            return `
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">Shortlisted Candidates</h2>
+            ${shortlisted.length > 0 ? `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                ${shortlisted.map(student => `
+                <div class="bg-white rounded-xl shadow-md p-6 flex flex-col transition card-hover">
+                    <div class="flex-grow">
+                        <div class="flex items-center justify-between mb-4">
+                            <p class="text-xl font-bold text-slate-800 hover:text-sky-600 cursor-pointer view-profile-btn" data-student-id="${student.id}">${student.name}</p>
+                            <button class="shortlist-btn text-2xl text-yellow-400" data-student-id="${student.id}"><i class="fas fa-star"></i></button>
+                        </div>
+                        <p class="text-sm text-slate-500 mb-4">${student.college}</p>
+                        <p class="text-sm font-semibold text-slate-600">GPA: ${student.gpa}</p>
+                    </div>
+                    <div class="mt-4"><button class="w-full bg-sky-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-sky-700">Chat</button></div>
+                </div>`).join('')}
+            </div>` : `<div class="text-center py-10 bg-white rounded-lg shadow-md"><p class="text-slate-500">No candidates shortlisted yet.</p></div>`}`;
+        };
+
+        const RecruiterApplicantsView = (jobId) => {
+            const job = DB.companies.find(j => j.id === jobId);
+            return `
+            <div class="flex items-center mb-6">
+                <button id="back-to-postings-btn" class="text-sm text-sky-600 hover:underline"><i class="fas fa-arrow-left mr-2"></i>Back to Postings</button>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">Applicants for ${job.role}</h2>
+            <div class="bg-white rounded-xl shadow-md overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-slate-50"><tr><th class="p-4 font-semibold">Name</th><th class="p-4 font-semibold">College</th><th class="p-4 font-semibold">GPA</th><th class="p-4 font-semibold">Status</th><th class="p-4 font-semibold">Action</th></tr></thead>
+                    <tbody>
+                    ${job.applicants.map(applicant => {
+                        const student = DB.students.find(s => s.id === applicant.studentId);
+                        return `<tr class="border-t">
+                            <td class="p-4 font-medium text-sky-600 cursor-pointer view-profile-btn" data-student-id="${student.id}">${student.name}</td>
+                            <td class="p-4">${student.college}</td><td class="p-4">${student.gpa}</td>
+                            <td class="p-4">${applicant.status}</td>
+                            <td class="p-4">
+                                <select class="status-change-select border-slate-300 rounded-md" data-student-id="${student.id}" data-job-id="${job.id}">
+                                    <option ${applicant.status === "Applied" ? 'selected' : ''}>Applied</option>
+                                    <option ${applicant.status === "Under Review" ? 'selected' : ''}>Under Review</option>
+                                    <option ${applicant.status === "Shortlisted for Interview" ? 'selected' : ''}>Shortlisted for Interview</option>
+                                    <option ${applicant.status === "Rejected" ? 'selected' : ''}>Rejected</option>
+                                     <option ${applicant.status === "Hired" ? 'selected' : ''}>Hired</option>
+                                </select>
+                            </td>
+                        </tr>`}).join('') || `<tr><td colspan="5" class="text-center p-4">No applicants for this job yet.</td></tr>`}
+                    </tbody>
+                </table>
+            </div>`;
+        }
+
+        const RecruiterStudentProfileView = (studentId) => {
+            const student = DB.students.find(s => s.id === studentId);
+            const recruiter = state.currentUser;
+            const note = recruiter.notes[studentId] || '';
+            if (!student) return `<p>Student not found.</p>`;
+
+            return `
+            <div class="flex items-center mb-6"><button id="back-to-search-btn" class="text-sm text-sky-600 hover:underline"><i class="fas fa-arrow-left mr-2"></i>Back</button></div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 space-y-8">
+                    <div class="bg-white p-8 rounded-xl shadow-md">
+                        <h2 class="text-3xl font-bold">${student.name}</h2>
+                        <p class="text-slate-600 mt-1">${student.college} | GPA: ${student.gpa}</p>
+                        <div class="mt-4"><h4 class="text-md font-semibold mb-2">Skills</h4><div class="flex flex-wrap gap-2">${student.skills.map(s => `<span class="bg-slate-200 text-slate-800 px-3 py-1 rounded-full text-sm font-medium">${s}</span>`).join('')}</div></div>
+                    </div>
+                    <div class="bg-white p-8 rounded-xl shadow-md">
+                        <h3 class="text-xl font-bold mb-4">Achievements & Activity</h3>
+                        ${student.achievements.map(activity => `<div class="border-t py-4"><h4 class="font-semibold">${activity.title}</h4><p class="text-sm text-slate-600">${activity.description}</p></div>`).join('')}
+                    </div>
+                </div>
+                <div class="space-y-8">
+                    <div class="bg-white p-6 rounded-xl shadow-md">
+                        <h3 class="text-lg font-semibold mb-4">Private Notes</h3>
+                        <textarea id="recruiter-notes" class="w-full border-slate-300 rounded-md" rows="5" placeholder="Add your notes about this candidate...">${note}</textarea>
+                        <button id="save-note-btn" data-student-id="${student.id}" class="mt-2 w-full bg-sky-600 text-white font-semibold py-2 rounded-lg hover:bg-sky-700">Save Note</button>
+                    </div>
+                </div>
+            </div>`;
+        }
+        
+        // --- COLLEGE VIEWS ---
+        const CollegeDashboard = (college) => `
+             <header class="bg-white shadow-sm sticky top-0 z-10">
+                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex justify-between items-center h-16"><h1 class="text-xl font-bold">College Dashboard</h1><div><span class="text-sm mr-4">Welcome, ${college.name}</span><button id="logout-btn" class="text-sm text-red-600 hover:underline">Logout</button></div></div>
+                    <nav class="flex space-x-4 border-b -mb-px">
+                        <button class="college-nav-btn py-3 px-3 border-b-2 font-medium text-sm ${state.collegeSubView === 'analytics' ? 'tab-active' : 'border-transparent text-gray-500 hover:text-gray-700'}" data-view="analytics">Analytics & Queries</button>
+                        <button class="college-nav-btn py-3 px-3 border-b-2 font-medium text-sm ${state.collegeSubView === 'students' ? 'tab-active' : 'border-transparent text-gray-500 hover:text-gray-700'}" data-view="students">Student Database</button>
+                        <button class="college-nav-btn py-3 px-3 border-b-2 font-medium text-sm ${state.collegeSubView === 'announce' ? 'tab-active' : 'border-transparent text-gray-500 hover:text-gray-700'}" data-view="announce">Post Announcement</button>
+                    </nav>
+                 </div>
+            </header>
+            <main id="college-subview-container" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8"></main>
+        `;
+
+        const CollegeAnalyticsView = () => {
+            const placementCounts = DB.placements.reduce((acc, p) => { acc[p.company] = (acc[p.company] || 0) + 1; return acc; }, {});
+            const chartData = JSON.stringify({
+                labels: Object.keys(placementCounts),
+                datasets: [{ label: '# of Students', data: Object.values(placementCounts), backgroundColor: ['rgba(54, 162, 235, 0.6)', 'rgba(75, 192, 192, 0.6)']}]
+            });
+            const pendingQueries = DB.queries.filter(q => q.answer === null);
+            return `
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">Placement Analytics</h2>
+            <div class="bg-white p-6 rounded-xl shadow-md mb-8"><canvas id="placementChart" data-chart='${chartData}'></canvas></div>
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">Pending Queries</h2>
+            <div class="bg-white p-6 rounded-xl shadow-md">
+                <div class="space-y-4">
+                ${pendingQueries.map(q => `
+                    <div class="border rounded-lg p-4"><p class="text-sm text-slate-500">${q.studentName} | ${q.timestamp}</p><p class="font-medium my-2">${q.question}</p>
+                        <div class="flex space-x-2"><textarea id="answer-text-${q.id}" class="flex-grow border rounded-md p-2" rows="1"></textarea><button data-query-id="${q.id}" class="answer-btn bg-sky-600 text-white font-semibold py-2 px-4 rounded-lg">Answer</button></div>
+                    </div>`).join('') || `<p>No pending queries.</p>`}
+                </div>
+            </div>`;
+        }
+
+        const CollegeStudentsView = () => `
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">Student Database</h2>
+            <div class="bg-white rounded-xl shadow-md overflow-x-auto">
+                <table class="w-full text-left"><thead class="bg-slate-50"><tr><th class="p-4 font-semibold">Name</th><th class="p-4 font-semibold">College</th><th class="p-4 font-semibold">GPA</th><th class="p-4 font-semibold">Placement Status</th></tr></thead><tbody>
+                ${DB.students.map(s => `
+                <tr class="border-t"><td class="p-4 font-medium">${s.name}</td><td class="p-4">${s.college}</td><td class="p-4">${s.gpa}</td><td class="p-4">${s.isPlaced ? `<span class="text-green-600 font-semibold">Placed</span>` : 'Not Placed'}</td></tr>`).join('')}
+                </tbody></table>
+            </div>`;
+
+        const CollegeAnnounceView = () => `
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">Post an Announcement</h2>
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <form id="announce-form">
+                    <div class="mb-4"><label class="block text-sm font-medium">Title</label><input id="announce-title" type="text" required class="mt-1 w-full border-slate-300 rounded-md p-2"></div>
+                    <div class="mb-4"><label class="block text-sm font-medium">Content</label><textarea id="announce-content" required class="mt-1 w-full border-slate-300 rounded-md p-2" rows="4"></textarea></div>
+                    <button type="submit" class="w-full bg-sky-600 text-white font-semibold py-2 px-4 rounded-lg">Post to All Students</button>
+                </form>
+            </div>`;
+
+        // --- DYNAMIC SUBVIEWS & ROUTING ---
+        function render() {
+            const { currentUser, currentView, viewingStudentId, viewingJobId } = state;
+            appContainer.innerHTML = '';
+            
+            if (currentView === 'login') appContainer.innerHTML = LoginPage();
+            else if (currentView === 'studentDashboard' && currentUser) appContainer.innerHTML = StudentDashboard(currentUser);
+            else if (currentView === 'recruiterDashboard' && currentUser) {
+                if (viewingStudentId) appContainer.innerHTML = RecruiterStudentProfileView(viewingStudentId);
+                else if(viewingJobId) appContainer.innerHTML = RecruiterApplicantsView(viewingJobId);
+                else appContainer.innerHTML = RecruiterDashboard(currentUser);
+            } 
+            else if (currentView === 'collegeDashboard' && currentUser) appContainer.innerHTML = CollegeDashboard(currentUser);
+            
+            // Attach listeners and render subviews
+            if (currentView === 'login') attachLoginListeners();
+            else if (currentView === 'studentDashboard') { renderStudentSubView(currentUser); attachStudentListeners(currentUser); }
+            else if (currentView === 'recruiterDashboard') {
+                if (viewingStudentId) attachRecruiterProfileListeners();
+                else if(viewingJobId) attachRecruiterApplicantsListeners();
+                else { renderRecruiterSubView(currentUser); attachRecruiterListeners(currentUser); }
+            }
+            else if (currentView === 'collegeDashboard') { renderCollegeSubView(currentUser); attachCollegeListeners(); }
+        }
+        
+        function renderStudentSubView(student) {
+            const container = document.getElementById('student-subview-container');
+            if (!container) return;
+            if (state.studentSubView === 'jobs') container.innerHTML = StudentJobsView(student);
+            else if (state.studentSubView === 'applications') container.innerHTML = StudentApplicationsView(student);
+            else if (state.studentSubView === 'profile') container.innerHTML = StudentProfilePageView(student);
+            else if (state.studentSubView === 'queries') container.innerHTML = StudentQueriesView(student);
+        }
+        
+        function renderRecruiterSubView(recruiter) {
+            const container = document.getElementById('recruiter-subview-container');
+             if (!container) return;
+            if (state.recruiterSubView === 'search') container.innerHTML = RecruiterSearchView(recruiter);
+            else if (state.recruiterSubView === 'postings') container.innerHTML = RecruiterPostingsView(recruiter);
+            else if (state.recruiterSubView === 'shortlist') container.innerHTML = RecruiterShortlistView(recruiter);
+        }
+
+        function renderCollegeSubView(college) {
+             const container = document.getElementById('college-subview-container');
+             if (!container) return;
+             if (state.collegeSubView === 'analytics') container.innerHTML = CollegeAnalyticsView();
+             else if (state.collegeSubView === 'students') container.innerHTML = CollegeStudentsView();
+             else if (state.collegeSubView === 'announce') container.innerHTML = CollegeAnnounceView();
+        }
+
+        // --- EVENT LISTENERS ---
+        function attachLoginListeners() {
+            document.getElementById('login-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                const role = document.getElementById('role').value;
+                const errorMessage = document.getElementById('error-message');
+                
+                let user = null;
+                if (role === 'student') user = DB.students.find(u => u.email === email && u.password === password);
+                if (role === 'recruiter') user = DB.recruiters.find(u => u.email === email && u.password === password);
+                if (role === 'college') user = DB.colleges.find(u => u.email === email && u.password === password);
+
+                if (user) {
+                    state.currentUser = user;
+                    if (role === 'student') state.currentView = 'studentDashboard';
+                    if (role === 'recruiter') state.currentView = 'recruiterDashboard';
+                    if (role === 'college') state.currentView = 'collegeDashboard';
+                    render();
+                } else {
+                    errorMessage.textContent = 'Invalid email, password, or role.';
+                }
+            });
+        }
+        
+        function attachStudentListeners(student) {
+            document.querySelectorAll('.student-nav-btn').forEach(btn => btn.addEventListener('click', e => {
+                state.studentSubView = e.currentTarget.dataset.view;
+                render();
+            }));
+
+            if (state.studentSubView === 'jobs') {
+                document.querySelectorAll('.apply-btn').forEach(button => button.addEventListener('click', (e) => {
+                    const jobId = e.currentTarget.dataset.jobId;
+                    if (!student.appliedJobs.find(j => j.jobId === jobId)) {
+                        student.appliedJobs.push({jobId: jobId, status: "Applied"});
+                        DB.companies.find(c => c.id === jobId).applicants.push({studentId: student.id, status: "Applied"});
+                        render();
+                    }
+                }));
+            }
+            if (state.studentSubView === 'queries') {
+                 document.getElementById('post-query-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const text = document.getElementById('query-text').value;
+                    if(text.trim()) {
+                        DB.queries.unshift({ id: `q${DB.queries.length + 1}`, studentId: student.id, studentName: student.name, question: text.trim(), answer: null, timestamp: 'Just now' });
+                        render();
+                    }
+                });
+            }
+            attachLogoutListener();
+        }
+
+        function attachRecruiterListeners(recruiter) {
+            document.querySelectorAll('.recruiter-nav-btn').forEach(btn => btn.addEventListener('click', (e) => {
+                state.recruiterSubView = e.currentTarget.dataset.view;
+                render();
+            }));
+
+            if(state.recruiterSubView === 'search' || state.recruiterSubView === 'shortlist') {
+                document.querySelectorAll('.view-profile-btn').forEach(btn => btn.addEventListener('click', e => {
+                    state.viewingStudentId = e.currentTarget.dataset.studentId;
+                    render();
+                }));
+                document.querySelectorAll('.shortlist-btn').forEach(btn => btn.addEventListener('click', e => {
+                    const studentId = e.currentTarget.dataset.studentId;
+                    const index = recruiter.shortlistedStudents.indexOf(studentId);
+                    if (index > -1) recruiter.shortlistedStudents.splice(index, 1);
+                    else recruiter.shortlistedStudents.push(studentId);
+                    render();
+                }));
+            }
+
+            if(state.recruiterSubView === 'search') {
+                const applyFilters = () => {
+                    state.recruiterFilters.college = document.getElementById('college-search-input').value;
+                    state.recruiterFilters.skills = document.getElementById('skills-search-input').value;
+                    state.recruiterFilters.gpa = parseFloat(document.getElementById('gpa-search-input').value) || 0;
+                    render();
+                };
+                document.getElementById('college-search-input').addEventListener('input', applyFilters);
+                document.getElementById('skills-search-input').addEventListener('input', applyFilters);
+                document.getElementById('gpa-search-input').addEventListener('input', applyFilters);
+            }
+            
+            if(state.recruiterSubView === 'postings') {
+                document.querySelectorAll('.view-applicants-btn').forEach(btn => btn.addEventListener('click', e => {
+                    state.viewingJobId = e.currentTarget.dataset.jobId;
+                    render();
+                }));
+            }
+            attachLogoutListener();
+        }
+        
+        function attachRecruiterApplicantsListeners() {
+            document.getElementById('back-to-postings-btn').addEventListener('click', () => {
+                state.viewingJobId = null;
+                render();
+            });
+            document.querySelectorAll('.status-change-select').forEach(sel => sel.addEventListener('change', e => {
+                const { studentId, jobId } = e.currentTarget.dataset;
+                const newStatus = e.currentTarget.value;
+                
+                // Update company applicants
+                const job = DB.companies.find(j => j.id === jobId);
+                const applicantInJob = job.applicants.find(a => a.studentId === studentId);
+                if(applicantInJob) applicantInJob.status = newStatus;
+
+                // Update student appliedJobs
+                const student = DB.students.find(s => s.id === studentId);
+                const appliedJob = student.appliedJobs.find(j => j.jobId === jobId);
+                if(appliedJob) appliedJob.status = newStatus;
+
+                // If hired, update placement status
+                if(newStatus === "Hired") {
+                    student.isPlaced = true;
+                    if (!DB.placements.find(p => p.studentId === studentId)) {
+                        DB.placements.push({ studentId: studentId, company: job.name });
+                    }
+                }
+                render();
+            }));
+             document.querySelectorAll('.view-profile-btn').forEach(btn => btn.addEventListener('click', e => {
+                state.viewingStudentId = e.currentTarget.dataset.studentId;
+                render();
+            }));
+            attachLogoutListener();
+        }
+
+        function attachRecruiterProfileListeners() {
+            document.getElementById('back-to-search-btn').addEventListener('click', () => {
+                state.viewingStudentId = null;
+                render();
+            });
+            document.getElementById('save-note-btn').addEventListener('click', e => {
+                const studentId = e.currentTarget.dataset.studentId;
+                const noteText = document.getElementById('recruiter-notes').value;
+                state.currentUser.notes[studentId] = noteText;
+                alert('Note saved!'); // Simple confirmation
+            });
+            attachLogoutListener();
+        }
+
+        function attachCollegeListeners() {
+            document.querySelectorAll('.college-nav-btn').forEach(btn => btn.addEventListener('click', e => {
+                state.collegeSubView = e.currentTarget.dataset.view;
+                render();
+            }));
+
+            if (state.collegeSubView === 'analytics') {
+                const chartEl = document.getElementById('placementChart');
+                if (chartEl) {
+                    new Chart(chartEl, { type: 'bar', data: JSON.parse(chartEl.dataset.chart), options: { responsive: true, plugins: { legend: { display: false }, title: {display: true, text: 'Placements by Company'} } } });
+                }
+                document.querySelectorAll('.answer-btn').forEach(btn => btn.addEventListener('click', e => {
+                    const queryId = e.currentTarget.dataset.queryId;
+                    const answer = document.getElementById(`answer-text-${queryId}`).value;
+                    if(answer.trim()){
+                        DB.queries.find(q => q.id === queryId).answer = answer.trim();
+                        render();
+                    }
+                }));
+            }
+             if (state.collegeSubView === 'announce') {
+                document.getElementById('announce-form').addEventListener('submit', e => {
+                    e.preventDefault();
+                    const title = document.getElementById('announce-title').value;
+                    const content = document.getElementById('announce-content').value;
+                    DB.announcements.unshift({ id: `ann${DB.announcements.length+1}`, title, content, timestamp: 'Just now'});
+                    alert('Announcement Posted!');
+                    state.collegeSubView = 'analytics'; // Go back to default view
+                    render();
+                });
+             }
+            attachLogoutListener();
+        }
+        
+        function attachLogoutListener() {
+             document.getElementById('logout-btn').addEventListener('click', () => {
+                 state = { currentUser: null, currentView: 'login', studentSubView: 'jobs', recruiterSubView: 'search', collegeSubView: 'analytics', viewingStudentId: null, viewingJobId: null, recruiterFilters: { college: '', skills: '', gpa: 0 } };
+                 render();
+             });
+        }
+        
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', render);
+
+    </script>
+</body>
+</html>
+
